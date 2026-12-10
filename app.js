@@ -1,26 +1,100 @@
 const STORAGE_KEY = "juanjo_crm_v1";
+const DAILY_KEY = "juanjo_crm_daily_v2";
 const STAGES = ["Nuevo","Investigado","Contactado","Interesado","Reunión","Propuesta","Negociación","Cliente","Perdido"];
-const DAILY = ["Investigar 15 empresas nuevas","Calificar 10 prospectos","Contactar 10–15 empresas","Dar seguimiento a 10 contactos","Preparar 1 propuesta personalizada"];
+const DAILY_GROUPS = [
+  {
+    id:"source", number:"01", title:"Encontrar 15 empresas nuevas", time:"30–40 min", target:"15 empresas registradas en el CRM", items:[
+      {id:"maps",label:"Encontrar 5 empresas en Google Maps y validar sus canales digitales",detail:"Busca showrooms, distribuidores, clínicas, remodeladoras y servicios especializados. Mira reseñas recientes, sucursales, fotos, web y teléfono. Usa Instagram para verificar su actividad, Google para detectar resultados patrocinados y YouTube para revisar anuncios o videos comerciales. Registra la empresa una sola vez, aunque aparezca en varias fuentes.",links:[{label:"Maps · cocinas y showrooms",url:"https://www.google.com/maps/search/?api=1&query=showrooms+cocinas+modulares+Santo+Domingo"},{label:"Maps · distribuidores",url:"https://www.google.com/maps/search/?api=1&query=distribuidores+industriales+Santo+Domingo"},{label:"Maps · clínicas",url:"https://www.google.com/maps/search/?api=1&query=clinicas+odontologicas+Santo+Domingo"},{label:"Google · resultados patrocinados",url:"https://www.google.com/search?q=cocinas+modulares+Santo+Domingo"},{label:"Ads Transparency",url:"https://adstransparency.google.com/"},{label:"Instagram",url:"https://www.instagram.com/"},{label:"YouTube",url:"https://www.youtube.com/results?search_query=anuncio+comercial+Santo+Domingo+Republica+Dominicana"}]},
+      {id:"meta",label:"Encontrar 3 anunciantes en Meta Ads Library",detail:"Filtra país República Dominicana y anuncios activos. Busca empresas o palabras del sector. Revisa qué producto anuncian y si su creatividad puede mejorar.",links:[{label:"Abrir Meta Ads Library · RD",url:"https://www.facebook.com/ads/library/?active_status=active&ad_type=ALL&country=DO&media_type=all"}]},
+      {id:"jobs",label:"Encontrar 3 empresas con vacantes relacionadas",detail:"Busca Community Manager, diseñador gráfico, coordinador de marketing, creador de contenido, ejecutivo de ventas y encargado de publicidad. Una vacante puede revelar una necesidad; no significa automáticamente que contratarán un proveedor externo.",links:[{label:"LinkedIn Jobs",url:"https://do.linkedin.com/jobs"},{label:"Computrabajo",url:"https://do.computrabajo.com/"},{label:"Aldaba",url:"https://www.aldaba.com/OpcionEmpleo"}]},
+      {id:"directories",label:"Encontrar 2 empresas en cámaras y directorios",detail:"Revisa miembros, patrocinadores, colaboradores y expositores. Busca empresas, no solo contactos institucionales.",links:[{label:"Cámara Santo Domingo",url:"https://camarasantodomingo.do/"},{label:"ADOEXPO",url:"https://adoexpo.org/es/membresia-adoexpo/"},{label:"ACIS Santiago",url:"https://acis.do/"},{label:"ANJE",url:"https://anje.org/"}]},
+      {id:"openings",label:"Encontrar 2 negocios recién abiertos o en expansión",detail:"Busca nuevas sucursales, franquicias, hoteles, tiendas, proyectos inmobiliarios e inauguraciones. Acércate antes o poco después de la apertura.",links:[{label:"Buscar nuevas sucursales",url:"https://www.google.com/search?q=nueva+sucursal+apertura+empresa+Santo+Domingo"},{label:"Buscar inauguraciones",url:"https://www.google.com/search?q=inauguracion+hotel+restaurante+tienda+Republica+Dominicana"}]}
+    ]
+  },
+  {
+    id:"qualify",number:"02",title:"Calificar 10 prospectos",time:"20 min",target:"Selecciona los 10 con mejor potencial",items:[
+      {id:"ticket",label:"Comprobar que vende productos o servicios de valor alto",detail:"Referencia de búsqueda: tickets de RD$30,000 en adelante o proyectos de valor significativo."},
+      {id:"activity",label:"Comprobar actividad comercial reciente",detail:"Reseñas nuevas, publicaciones recientes, varias sucursales, local, showroom, inventario o equipo comercial."},
+      {id:"adsignal",label:"Comprobar si invierte en publicidad",detail:"Anuncios activos en Meta, resultados patrocinados en Google o anuncios de video. Es una señal de inversión, no una prueba de presupuesto para ti."},
+      {id:"contentgap",label:"Detectar una debilidad concreta en su contenido",detail:"Fotos improvisadas, pocos reels, catálogo confuso, videos pobres o publicaciones frecuentes pero poco cuidadas."},
+      {id:"story",label:"Comprobar que tiene material que se pueda contar",detail:"Productos, instalaciones, procesos, proyectos, testimonios, casos de éxito o especialistas que puedan aparecer en contenido."},
+      {id:"record10",label:"Registrar los 10 mejores y anotar una necesidad específica",detail:"Completa nombre, sector, ciudad, contacto, teléfono/correo, fuente, oportunidad detectada y próximo paso. Prioriza 4–5 señales; usa 3/5 como filtro práctico, no como garantía de compra."}
+    ]
+  },
+  {
+    id:"outreach",number:"03",title:"Contactar 10–15 empresas nuevas",time:"40 min",target:"Referencia diaria: 13 contactos personalizados",items:[
+      {id:"phone",label:"Hacer 5 contactos por WhatsApp o teléfono",detail:"Pide hablar con propietario, gerente comercial o responsable de marketing. Personaliza la primera frase."},
+      {id:"email",label:"Enviar 3 correos directos",detail:"Asunto específico, observación real del negocio, oportunidad detectada y enlace a un caso relevante del portafolio."},
+      {id:"instagram",label:"Enviar 3 mensajes por Instagram",detail:"Evita mensajes genéricos. Menciona un producto, proyecto o problema concreto que hayas observado."},
+      {id:"linkedin",label:"Contactar 2 personas por LinkedIn",detail:"Busca propietarios, gerentes comerciales, gerentes de marca o responsables de marketing."},
+      {id:"logoutreach",label:"Registrar cada contacto y su siguiente acción",detail:"Actualiza la etapa del prospecto y programa fecha de seguimiento. Un mensaje enviado sin registro no cuenta como proceso completo."}
+    ]
+  },
+  {
+    id:"follow",number:"04",title:"Dar seguimiento a 10 contactos anteriores",time:"20 min",target:"Mover conversaciones; no solo enviar mensajes nuevos",items:[
+      {id:"reply",label:"Responder a quienes mostraron interés",detail:"Aclara dudas y busca concretar una llamada o reunión breve."},
+      {id:"pending",label:"Retomar conversaciones y propuestas pendientes",detail:"Pregunta si pudieron revisar la propuesta; evita insistir sin contexto."},
+      {id:"portfolio",label:"Enviar ejemplos relevantes del portafolio",detail:"Selecciona una pieza relacionada con el sector y explica por qué es útil para esa empresa."},
+      {id:"meeting",label:"Proponer una llamada breve o siguiente paso concreto",detail:"No cierres con un 'quedo atento'. Sugiere una acción y fecha específicas."},
+      {id:"logfollow",label:"Actualizar etapa, notas y próxima fecha en el CRM",detail:"Registra respuesta, objeción, interés y fecha acordada. Si no hay respuesta, agenda un nuevo intento razonable."}
+    ]
+  },
+  {
+    id:"proposal",number:"05",title:"Crear 1 propuesta comercial personalizada",time:"30 min",target:"Una idea concreta; no producir trabajo gratis",items:[
+      {id:"concept",label:"Elegir una oportunidad específica del negocio",detail:"Ejemplos: 4 reels para una clínica; catálogo audiovisual para un distribuidor; video de presentación para una constructora; campaña de apertura para una tienda; videos demostrativos para un proveedor industrial."},
+      {id:"idea",label:"Describir qué contenido harías y para qué",detail:"Conecta piezas y formatos con una necesidad comercial: explicar, demostrar, generar confianza, apoyar ventas o comunicar una apertura."},
+      {id:"scope",label:"Definir entregables, tiempos, precio y siguiente paso",detail:"Paquete de referencia: RD$20,000/mes por 4 reels + 8 piezas estáticas + asesoría de marketing. Ajusta según producción, desplazamiento y complejidad."},
+      {id:"sendproposal",label:"Enviar la propuesta y programar seguimiento",detail:"No regales una producción terminada como muestra. Presenta el concepto, alcance y ejemplos de tu trabajo."}
+    ]
+  },
+  {
+    id:"partners",number:"06",title:"Contactar 2 posibles aliados comerciales",time:"15 min",target:"Crear fuentes recurrentes de referidos",items:[
+      {id:"findpartners",label:"Identificar 2 aliados con clientes empresariales",detail:"Desarrolladores web, imprentas, rotulistas, fotógrafos, agencias pequeñas, organizadores de eventos, community managers y consultores."},
+      {id:"pitchpartners",label:"Proponer colaboración o servicio externo",detail:"Ofrece comisión por referido cerrado o producción audiovisual/diseño como proveedor externo o marca blanca."},
+      {id:"logpartners",label:"Guardar contacto y acuerdo de siguiente paso",detail:"Registra quién refiere, qué tipo de cliente maneja y cómo se repartiría el trabajo o la comisión."}
+    ]
+  }
+];
+
 const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0,10);
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 let data = loadData();
 let dailyChecks = loadDailyChecks();
 
-function loadData(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{prospects:[],tasks:[],clients:[]}}catch{return {prospects:[],tasks:[],clients:[]}}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll()}
-function loadDailyChecks(){try{const x=JSON.parse(localStorage.getItem("juanjo_crm_daily")||"{}");return x.date===today()?x.checks||[]:[]}catch{return []}}
-function saveDaily(){localStorage.setItem("juanjo_crm_daily",JSON.stringify({date:today(),checks:dailyChecks}));renderDaily()}
+function loadData(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));return {prospects:Array.isArray(x?.prospects)?x.prospects:[],tasks:Array.isArray(x?.tasks)?x.tasks:[],clients:Array.isArray(x?.clients)?x.clients:[]}}catch{return {prospects:[],tasks:[],clients:[]}}}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll()}catch{alert("No se pudo guardar. Descarga un respaldo y revisa el espacio disponible del navegador.")}}
+function loadDailyChecks(){try{const x=JSON.parse(localStorage.getItem(DAILY_KEY)||"{}");return x.date===today()?x.checks||[]:[]}catch{return []}}
+function saveDaily(){localStorage.setItem(DAILY_KEY,JSON.stringify({date:today(),checks:dailyChecks}));renderDaily()}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function money(n){return "RD$"+Number(n||0).toLocaleString("es-DO",{maximumFractionDigits:0})}
 function dateFmt(d){if(!d)return "—";const [y,m,day]=d.split("-");return `${day}/${m}/${y}`}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
-function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const titles={dashboard:["OVERVIEW","Dashboard"],prospects:["BASE COMERCIAL","Prospectos"],pipeline:["VENTAS","Pipeline comercial"],tasks:["AGENDA","Actividades"],clients:["CLIENTES","Clientes e ingresos"],settings:["PREFERENCIAS","Datos y ajustes"]};$("pageEyebrow").textContent=titles[name][0];$("pageTitle").textContent=titles[name][1];$("sidebar").classList.remove("open")}
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const titles={dashboard:["OVERVIEW","Dashboard"],playbook:["SISTEMA COMERCIAL","Guía comercial"],prospects:["BASE COMERCIAL","Prospectos"],pipeline:["VENTAS","Pipeline comercial"],tasks:["AGENDA","Actividades"],clients:["CLIENTES","Clientes e ingresos"],settings:["PREFERENCIAS","Datos y ajustes"]};$("pageEyebrow").textContent=titles[name][0];$("pageTitle").textContent=titles[name][1];$("sidebar").classList.remove("open")}
 document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.goto)));
 $("mobileMenu").onclick=()=>$("sidebar").classList.toggle("open");
 $("todayLabel").textContent=new Date().toLocaleDateString("es-DO",{weekday:"long",day:"numeric",month:"long"});
-function renderDaily(){$("dailyList").innerHTML=DAILY.map((x,i)=>`<label class="daily-item ${dailyChecks.includes(i)?"done":""}"><input type="checkbox" data-daily="${i}" ${dailyChecks.includes(i)?"checked":""}><span>${x}</span></label>`).join("");const n=dailyChecks.length;$("dailyCounter").textContent=`${n} / ${DAILY.length}`;$("dailyProgress").style.width=(n/DAILY.length*100)+"%";document.querySelectorAll("[data-daily]").forEach(c=>c.onchange=()=>{const i=+c.dataset.daily;dailyChecks=c.checked?[...dailyChecks,i]:dailyChecks.filter(x=>x!==i);saveDaily()})}
+
+function dailyActionCount(){return DAILY_GROUPS.reduce((n,g)=>n+g.items.length,0)}
+function renderDaily(){
+  const total=dailyActionCount();
+  $("dailyList").innerHTML=DAILY_GROUPS.map(g=>{
+    const done=g.items.filter(it=>dailyChecks.includes(it.id)).length;
+    const items=g.items.map(it=>{
+      const links=(it.links||[]).map(l=>`<a target="_blank" rel="noopener" href="${l.url}">${esc(l.label)} ↗</a>`).join("");
+      return `<div class="daily-task ${dailyChecks.includes(it.id)?"done":""}"><label class="daily-check-label"><input type="checkbox" data-daily="${it.id}" ${dailyChecks.includes(it.id)?"checked":""}><span class="daily-task-copy"><strong>${esc(it.label)}</strong><small>${esc(it.detail)}</small>${links?`<span class="daily-task-links">${links}</span>`:""}</span></label></div>`;
+    }).join("");
+    return `<article class="daily-group"><div class="daily-group-head"><div class="daily-group-title"><span class="step-number">${g.number}</span><div><h4>${g.title}</h4><small>${g.time} · ${g.target}</small></div></div><span class="group-progress">${done}/${g.items.length}</span></div><div class="daily-group-items">${items}</div></article>`;
+  }).join("");
+  const n=dailyChecks.filter(id=>DAILY_GROUPS.some(g=>g.items.some(it=>it.id===id))).length;
+  $("dailyCounter").textContent=`${n} / ${total}`;
+  $("dailyProgress").style.width=(n/total*100)+"%";
+  $("dailyRemaining").textContent=n===total?"Jornada completada. Revisa el pipeline y deja programados los próximos seguimientos.":`${total-n} acciones pendientes. Sigue el orden del proceso.`;
+  document.querySelectorAll("[data-daily]").forEach(c=>c.onchange=()=>{const id=c.dataset.daily;dailyChecks=c.checked?[...dailyChecks,id]:dailyChecks.filter(x=>x!==id);saveDaily()});
+}
+$("resetDaily").onclick=()=>{if(confirm("¿Reiniciar todas las casillas de hoy? Los prospectos y actividades del CRM no se modificarán.")){dailyChecks=[];saveDaily();toast("Checklist de hoy reiniciado")}};
+
 function renderDashboard(){const p=data.prospects;$("statProspects").textContent=p.length;$("statContacted").textContent=p.filter(x=>["Contactado","Interesado","Reunión","Propuesta","Negociación","Cliente"].includes(x.stage)).length;$("statNegotiation").textContent=p.filter(x=>["Propuesta","Negociación"].includes(x.stage)).length;$("statClients").textContent=data.clients.filter(x=>x.status==="Activo").length;const active=p.filter(x=>x.stage!=="Perdido");$("pipelineSummary").innerHTML=STAGES.slice(0,8).map(s=>{const n=p.filter(x=>x.stage===s).length;return `<div class="summary-row"><span>${s}</span><div class="mini-track"><i style="width:${active.length?Math.max(n/active.length*100,n?4:0):0}%"></i></div><b>${n}</b></div>`}).join("");const due=data.tasks.filter(t=>!t.done&&t.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);$("upcomingPreview").innerHTML=due.length?due.map(t=>`<div class="task-card"><div class="task-info"><strong>${esc(t.title)}</strong><small>${esc(t.company||"Sin empresa")} · ${esc(t.type)}</small></div><span class="task-date">${dateFmt(t.date)}</span></div>`).join(""):'<div class="empty-state" style="display:block">No tienes seguimientos pendientes.</div>'}
 function renderProspects(){const q=$("prospectSearch").value.toLowerCase(),sector=$("sectorFilter").value,stage=$("stageFilter").value;const rows=data.prospects.filter(p=>(!q||[p.name,p.contact,p.sector,p.phone].join(" ").toLowerCase().includes(q))&&(!sector||p.sector===sector)&&(!stage||p.stage===stage));$("prospectTable").innerHTML=rows.map(p=>`<tr><td><strong>${esc(p.name)}</strong><br><span class="muted">${esc(p.city||"")}</span></td><td>${esc(p.sector||"—")}</td><td>${esc(p.contact||"—")}<br><span class="muted">${esc(p.phone||"")}</span></td><td><span class="badge ${p.stage==="Cliente"?"green":p.stage==="Propuesta"||p.stage==="Negociación"?"red":""}">${esc(p.stage)}</span></td><td>${dateFmt(p.follow)}</td><td><div class="row-actions"><button class="mini-btn" data-edit="${p.id}">Editar</button><button class="mini-btn" data-delete="${p.id}">×</button></div></td></tr>`).join("");$("prospectEmpty").style.display=rows.length?"none":"block";$("navProspectCount").textContent=data.prospects.length;document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProspect(b.dataset.edit));document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteProspect(b.dataset.delete))}
 function renderPipeline(){const stages=["Nuevo","Investigado","Contactado","Interesado","Reunión","Propuesta","Negociación","Cliente","Perdido"];$("kanban").innerHTML=stages.map(s=>{const ps=data.prospects.filter(p=>p.stage===s);return `<div class="kanban-col"><div class="kanban-head"><span>${s.toUpperCase()}</span><b>${ps.length}</b></div>${ps.map(p=>`<div class="kanban-card"><strong>${esc(p.name)}</strong><small>${esc(p.sector||"Sin sector")} · ${esc(p.contact||"Sin contacto")}</small><select data-move="${p.id}">${STAGES.map(x=>`<option ${x===s?"selected":""}>${x}</option>`).join("")}</select></div>`).join("")||'<div class="muted small">Sin oportunidades</div>'}</div>`}).join("");document.querySelectorAll("[data-move]").forEach(sel=>sel.onchange=()=>{const p=data.prospects.find(x=>x.id===sel.dataset.move);if(p){p.stage=sel.value;if(p.stage==="Cliente"&&!data.clients.some(c=>c.prospectId===p.id)){data.clients.push({id:uid(),prospectId:p.id,name:p.name,service:"",price:0,start:today(),status:"Activo"})}save();toast("Etapa actualizada")}})}
@@ -31,17 +105,17 @@ function populateSelects(){$("pStage").innerHTML=STAGES.map(s=>`<option>${s}</op
 function openProspect(){populateSelects();$("prospectForm").reset();$("prospectId").value="";$("prospectModalTitle").textContent="Nuevo prospecto";$("pStage").value="Nuevo";$("prospectDialog").showModal()}
 function editProspect(id){const p=data.prospects.find(x=>x.id===id);if(!p)return;populateSelects();$("prospectForm").reset();$("prospectId").value=p.id;$("prospectModalTitle").textContent="Editar prospecto";const map={pName:"name",pSector:"sector",pStage:"stage",pContact:"contact",pPhone:"phone",pEmail:"email",pCity:"city",pSource:"source",pWeb:"web",pFollow:"follow",pBudget:"budget",pNeed:"need",pNotes:"notes"};Object.entries(map).forEach(([id,k])=>$(id).value=p[k]??"");$("prospectDialog").showModal()}
 function deleteProspect(id){if(!confirm("¿Eliminar este prospecto?"))return;data.prospects=data.prospects.filter(p=>p.id!==id);save();toast("Prospecto eliminado")}
-$("prospectForm").addEventListener("submit",e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const p={id:$("prospectId").value||uid(),name:$("pName").value.trim(),sector:$("pSector").value,stage:$("pStage").value,contact:$("pContact").value,phone:$("pPhone").value,email:$("pEmail").value,city:$("pCity").value,source:$("pSource").value,web:$("pWeb").value,follow:$("pFollow").value,budget:$("pBudget").value,need:$("pNeed").value,notes:$("pNotes").value};const i=data.prospects.findIndex(x=>x.id===p.id);if(i>=0)data.prospects[i]=p;else data.prospects.push(p);$("prospectDialog").close();save();toast("Prospecto guardado")});
+$("prospectForm").addEventListener("submit",e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const p={id:$("prospectId").value||uid(),name:$("pName").value.trim(),sector:$("pSector").value,stage:$("pStage").value,contact:$("pContact").value,phone:$("pPhone").value,email:$("pEmail").value,city:$("pCity").value,source:$("pSource").value,web:$("pWeb").value,follow:$("pFollow").value,budget:$("pBudget").value,need:$("pNeed").value,notes:$("pNotes").value};const i=data.prospects.findIndex(x=>x.id===p.id);if(i>=0)data.prospects[i]=p;else data.prospects.push(p);$("prospectDialog").close();save();populateSelects();toast("Prospecto guardado")});
 function openTask(){populateSelects();$("taskForm").reset();$("tDate").value=today();$("taskDialog").showModal()}
 $("taskForm").addEventListener("submit",e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const id=$("tProspect").value,p=data.prospects.find(x=>x.id===id);data.tasks.push({id:uid(),title:$("tTitle").value,prospectId:id,company:p?.name||"",type:$("tType").value,date:$("tDate").value,time:$("tTime").value,notes:$("tNotes").value,done:false});if(p&&$("tDate").value)p.follow=$("tDate").value;$("taskDialog").close();save();toast("Actividad registrada")});
 $("clientForm").addEventListener("submit",e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();data.clients.push({id:uid(),name:$("cName").value,service:$("cService").value,price:$("cPrice").value,start:$("cStart").value,status:$("cStatus").value});$("clientDialog").close();save();toast("Cliente registrado")});
 function openClient(){$("clientForm").reset();$("cStart").value=today();$("clientDialog").showModal()}
 $("addProspect").onclick=$("pipelineAdd").onclick=$("quickAdd").onclick=openProspect;$("addTask").onclick=openTask;$("addClient").onclick=openClient;
 ["prospectSearch","sectorFilter","stageFilter"].forEach(id=>$(id).addEventListener("input",renderProspects));["taskFilter","taskSearch"].forEach(id=>$(id).addEventListener("input",renderTasks));
+$("copyOutreach").onclick=async()=>{const message="Hola, estuve revisando el trabajo de [empresa]. Vi una oportunidad para presentar mejor [producto/servicio/proyecto] con contenido audiovisual y piezas comerciales. Trabajo con producción de video y comunicación de marca para ayudar a que empresas expliquen mejor lo que venden. ¿Quién lleva esta parte con ustedes?";try{await navigator.clipboard.writeText(message);toast("Mensaje copiado")}catch{toast("No se pudo copiar automáticamente")}};
 $("exportBackup").onclick=()=>download("juanjo-crm-respaldo-"+today()+".json",JSON.stringify(data,null,2),"application/json");
 $("exportCSV").onclick=()=>{const cols=["name","sector","contact","phone","email","city","source","web","stage","follow","budget","need","notes"];const csv=[cols.join(","),...data.prospects.map(p=>cols.map(k=>'"'+String(p[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");download("prospectos-"+today()+".csv","\ufeff"+csv,"text/csv;charset=utf-8")};
 function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.prospects)||!Array.isArray(x.tasks)||!Array.isArray(x.clients))throw Error();if(confirm("Esto reemplazará los datos actuales. ¿Continuar?")){data=x;save();toast("Respaldo importado correctamente")}}catch{alert("El archivo no parece ser un respaldo válido de Juanjo CRM.")}e.target.value=""};
+$("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.prospects)||!Array.isArray(x.tasks)||!Array.isArray(x.clients))throw Error();if(confirm("Esto reemplazará los datos actuales. ¿Continuar?")){data=x;save();populateSelects();toast("Respaldo importado correctamente")}}catch{alert("El archivo no parece ser un respaldo válido de Juanjo CRM.")}e.target.value=""};
 $("clearData").onclick=()=>{if(confirm("¿Seguro? Se eliminarán todos los prospectos, actividades y clientes de este navegador.")){data={prospects:[],tasks:[],clients:[]};save();toast("CRM restablecido")}};
-function renderDailyInitial(){renderDaily()}
-renderDailyInitial();populateSelects();renderAll();
+renderDaily();populateSelects();renderAll();

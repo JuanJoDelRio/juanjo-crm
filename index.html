@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Juanjo CRM — Prospección comercial</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">J</span><div><strong>JUANJO</strong><small>SALES WORKSPACE</small></div></div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-item" data-view="prospects"><span>◎</span> Prospectos <b id="navProspectCount">0</b></button>
+        <button class="nav-item" data-view="pipeline"><span>◫</span> Pipeline</button>
+        <button class="nav-item" data-view="tasks"><span>☑</span> Actividades</button>
+        <button class="nav-item" data-view="clients"><span>◆</span> Clientes</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-note"><span class="status-dot"></span><div><strong>Guardado local</strong><small>En este navegador</small></div></div>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Datos y ajustes</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">☰</button>
+        <div><div class="eyebrow" id="pageEyebrow">OVERVIEW</div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="today-label" id="todayLabel"></span><button class="btn btn-primary" id="quickAdd">＋ Nuevo prospecto</button></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-row"><div><h2>Tu actividad comercial</h2><p>Controla la prospección, los seguimientos y las oportunidades de venta.</p></div><div class="goal-chip">META MENSUAL <strong>RD$80,000</strong></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>PROSPECTOS</span><strong id="statProspects">0</strong><small>Empresas registradas</small></article>
+          <article class="stat-card"><span>CONTACTADOS</span><strong id="statContacted">0</strong><small>Primer contacto realizado</small></article>
+          <article class="stat-card"><span>EN NEGOCIACIÓN</span><strong id="statNegotiation">0</strong><small>Propuestas y conversaciones</small></article>
+          <article class="stat-card"><span>CLIENTES ACTIVOS</span><strong id="statClients">0</strong><small>Relaciones comerciales</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel daily-panel">
+            <div class="panel-heading"><div><span class="eyebrow">RUTINA DIARIA</span><h3>Acciones de hoy</h3></div><span class="counter" id="dailyCounter">0 / 5</span></div>
+            <div class="progress-track"><div id="dailyProgress"></div></div>
+            <div class="daily-list" id="dailyList"></div>
+            <p class="muted small">Las tareas se reinician visualmente cada día; las actividades que registres permanecen en tu historial.</p>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">PIPELINE</span><h3>Oportunidades por etapa</h3></div><button class="text-btn" data-goto="pipeline">Ver pipeline →</button></div>
+            <div id="pipelineSummary" class="pipeline-summary"></div>
+          </section>
+        </div>
+        <div class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">PRÓXIMOS PASOS</span><h3>Seguimientos pendientes</h3></div><button class="text-btn" data-goto="tasks">Ver actividades →</button></div>
+          <div id="upcomingPreview"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-prospects">
+        <div class="section-toolbar"><div><h2>Base de prospectos</h2><p>Empresas que pueden convertirse en clientes.</p></div><button class="btn btn-primary" id="addProspect">＋ Agregar empresa</button></div>
+        <div class="filters"><input id="prospectSearch" type="search" placeholder="Buscar empresa, contacto o sector…"><select id="sectorFilter"><option value="">Todos los sectores</option></select><select id="stageFilter"><option value="">Todas las etapas</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>EMPRESA</th><th>SECTOR</th><th>CONTACTO</th><th>ETAPA</th><th>PRÓXIMO SEGUIMIENTO</th><th></th></tr></thead><tbody id="prospectTable"></tbody></table><div class="empty-state" id="prospectEmpty">Todavía no tienes prospectos. Agrega tu primera empresa.</div></div>
+      </section>
+
+      <section class="view" id="view-pipeline">
+        <div class="section-toolbar"><div><h2>Pipeline comercial</h2><p>Mueve cada oportunidad según avance la conversación.</p></div><button class="btn btn-primary" id="pipelineAdd">＋ Nuevo prospecto</button></div>
+        <div class="kanban" id="kanban"></div>
+      </section>
+
+      <section class="view" id="view-tasks">
+        <div class="section-toolbar"><div><h2>Actividades y seguimientos</h2><p>Registra llamadas, mensajes, reuniones y próximos pasos.</p></div><button class="btn btn-primary" id="addTask">＋ Nueva actividad</button></div>
+        <div class="filters"><select id="taskFilter"><option value="open">Pendientes</option><option value="all">Todas</option><option value="done">Completadas</option></select><input id="taskSearch" type="search" placeholder="Buscar actividad o empresa…"></div>
+        <div id="taskList" class="task-list"></div>
+      </section>
+
+      <section class="view" id="view-clients">
+        <div class="section-toolbar"><div><h2>Clientes e ingresos</h2><p>Control de servicios contratados e ingresos recurrentes.</p></div><button class="btn btn-primary" id="addClient">＋ Registrar cliente</button></div>
+        <div class="stats-grid client-stats"><article class="stat-card"><span>INGRESO MENSUAL</span><strong id="monthlyRevenue">RD$0</strong><small>Clientes activos</small></article><article class="stat-card"><span>VALOR ANUAL ESTIMADO</span><strong id="annualRevenue">RD$0</strong><small>Proyección simple</small></article><article class="stat-card"><span>CLIENTES ACTIVOS</span><strong id="clientCount">0</strong><small>Servicios recurrentes</small></article></div>
+        <div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>SERVICIO</th><th>INICIO</th><th>MENSUALIDAD</th><th>ESTADO</th><th></th></tr></thead><tbody id="clientTable"></tbody></table><div class="empty-state" id="clientEmpty">Aún no has registrado clientes.</div></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="section-toolbar"><div><h2>Datos y ajustes</h2><p>Respalda tu CRM y conserva tus registros.</p></div></div>
+        <div class="settings-grid">
+          <div class="panel"><span class="eyebrow">RESPALDO</span><h3>Exportar información</h3><p>Descarga un archivo JSON con prospectos, actividades y clientes. Guárdalo periódicamente.</p><button class="btn btn-primary" id="exportBackup">Descargar respaldo JSON</button></div>
+          <div class="panel"><span class="eyebrow">MIGRACIÓN</span><h3>Importar respaldo</h3><p>Restaura un respaldo JSON creado desde este CRM. La importación reemplazará los datos actuales.</p><label class="btn btn-secondary file-label">Seleccionar respaldo<input type="file" id="importBackup" accept=".json,application/json"></label></div>
+          <div class="panel"><span class="eyebrow">HOJA DE CÁLCULO</span><h3>Exportar prospectos CSV</h3><p>Abre tus prospectos en Excel, Google Sheets o Numbers.</p><button class="btn btn-secondary" id="exportCSV">Descargar CSV</button></div>
+          <div class="panel warning-panel"><span class="eyebrow">IMPORTANTE</span><h3>Cómo se guardan tus datos</h3><p>Esta versión funciona en GitHub Pages y guarda los datos en el almacenamiento local del navegador. No sincroniza entre dispositivos ni usuarios. Si borras los datos del navegador, puedes perder la información. Descarga respaldos con frecuencia.</p></div>
+        </div>
+        <div class="panel danger-zone"><div><h3>Restablecer CRM</h3><p>Elimina todos los registros guardados en este navegador.</p></div><button class="btn btn-danger" id="clearData">Eliminar todos los datos</button></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="prospectDialog" class="modal">
+    <form method="dialog" id="prospectForm">
+      <div class="modal-head"><div><span class="eyebrow">BASE COMERCIAL</span><h2 id="prospectModalTitle">Nuevo prospecto</h2></div><button class="icon-btn" value="cancel" aria-label="Cerrar">×</button></div>
+      <input type="hidden" id="prospectId">
+      <div class="form-grid">
+        <label class="full">Nombre de la empresa *<input id="pName" required placeholder="Ej. Distribuidora ABC"></label>
+        <label>Sector<select id="pSector"><option value="">Seleccionar</option><option>Construcción y remodelación</option><option>Salud y estética</option><option>Automotriz</option><option>Industria y distribución</option><option>Inmobiliaria</option><option>Hotelería y restaurantes</option><option>Mobiliario y decoración</option><option>Energía y tecnología</option><option>Eventos</option><option>Otro</option></select></label>
+        <label>Etapa<select id="pStage"></select></label>
+        <label>Persona de contacto<input id="pContact" placeholder="Nombre y cargo"></label>
+        <label>Teléfono / WhatsApp<input id="pPhone" placeholder="+1 809…"></label>
+        <label>Correo electrónico<input id="pEmail" type="email" placeholder="correo@empresa.com"></label>
+        <label>Ciudad<input id="pCity" placeholder="Santo Domingo"></label>
+        <label>Fuente<select id="pSource"><option>Google Maps</option><option>Instagram</option><option>Facebook Ads Library</option><option>LinkedIn</option><option>Directorio empresarial</option><option>Referencia</option><option>Visita presencial</option><option>Otro</option></select></label>
+        <label>Web / Instagram<input id="pWeb" placeholder="https://…"></label>
+        <label>Próximo seguimiento<input id="pFollow" type="date"></label>
+        <label>Presupuesto estimado (RD$)<input id="pBudget" type="number" min="0" step="500"></label>
+        <label class="full">Necesidad detectada / oportunidad<textarea id="pNeed" rows="2" placeholder="¿Qué podría mejorar en su comunicación comercial?"></textarea></label>
+        <label class="full">Notas<textarea id="pNotes" rows="2" placeholder="Contexto, respuesta, acuerdos…"></textarea></label>
+      </div>
+      <div class="modal-actions"><button class="btn btn-secondary" value="cancel">Cancelar</button><button class="btn btn-primary" id="saveProspect" value="default">Guardar prospecto</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="taskDialog" class="modal">
+    <form method="dialog" id="taskForm">
+      <div class="modal-head"><div><span class="eyebrow">AGENDA COMERCIAL</span><h2>Nueva actividad</h2></div><button class="icon-btn" value="cancel">×</button></div>
+      <div class="form-grid">
+        <label class="full">Actividad *<input id="tTitle" required placeholder="Ej. Llamar para dar seguimiento a propuesta"></label>
+        <label>Empresa<select id="tProspect"></select></label>
+        <label>Tipo<select id="tType"><option>Seguimiento</option><option>Llamada</option><option>WhatsApp</option><option>Correo</option><option>Reunión</option><option>Propuesta</option><option>Otro</option></select></label>
+        <label>Fecha<input id="tDate" type="date" required></label>
+        <label>Hora<input id="tTime" type="time"></label>
+        <label class="full">Notas<textarea id="tNotes" rows="2"></textarea></label>
+      </div>
+      <div class="modal-actions"><button class="btn btn-secondary" value="cancel">Cancelar</button><button class="btn btn-primary" id="saveTask" value="default">Guardar actividad</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="clientDialog" class="modal">
+    <form method="dialog" id="clientForm">
+      <div class="modal-head"><div><span class="eyebrow">INGRESOS</span><h2>Registrar cliente</h2></div><button class="icon-btn" value="cancel">×</button></div>
+      <div class="form-grid">
+        <label class="full">Cliente / empresa *<input id="cName" required></label>
+        <label class="full">Servicio contratado<input id="cService" placeholder="Ej. 4 reels + 8 piezas estáticas"></label>
+        <label>Mensualidad (RD$)<input id="cPrice" type="number" min="0" required></label>
+        <label>Fecha de inicio<input id="cStart" type="date"></label>
+        <label>Estado<select id="cStatus"><option>Activo</option><option>Pausado</option><option>Finalizado</option></select></label>
+      </div>
+      <div class="modal-actions"><button class="btn btn-secondary" value="cancel">Cancelar</button><button class="btn btn-primary" id="saveClient" value="default">Guardar cliente</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
